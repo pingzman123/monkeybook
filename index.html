@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Monkey小氣簿" />
+  <title>玉桂狗皇家小學・Monkey操行小氣簿</title>
+  <style>
+    :root {
+      --sky-bg: #EAF6FF;
+      --sky-card: #FFFFFF;
+      --sky-border: #BEE3FF;
+      --cinna-blue: #5AA9E6;
+      --cinna-deep: #33658A;
+      --daisy-yellow: #FFE680;
+      --daisy-gold: #E09F1F;
+      --pink-stamp: #FF6B8B;
+      --pink-soft: #FFF0F3;
+      --green-stamp: #38B083;
+      --green-soft: #EAFAF3;
+      --purple-gift: #9B72CF;
+      --text-main: #2F4858;
+      --text-muted: #7692A6;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(180deg, #DFF1FF 0%, #F4FAFF 45%, #FFFDF5 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 92px;
+      overflow-x: hidden;
+    }
+
+    /* Floating Clouds Background */
+    .cloud-bg {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 220px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.55;
+      background-image:
+        radial-gradient(circle at 15% 30%, #ffffff 30px, transparent 31px),
+        radial-gradient(circle at 25% 25%, #ffffff 42px, transparent 43px),
+        radial-gradient(circle at 35% 32%, #ffffff 28px, transparent 29px),
+        radial-gradient(circle at 80% 22%, #ffffff 36px, transparent 37px),
+        radial-gradient(circle at 88% 28%, #ffffff 26px, transparent 27px);
+    }
+
+    .app-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 12px 14px 24px;
+    }
+
+    /* Top Handbook Cover Header */
+    .handbook-header {
+      background: linear-gradient(135deg, #FFFFFF 0%, #F0F9FF 100%);
+      border: 2.5px solid var(--sky-border);
+      border-radius: 24px;
+      padding: 14px 14px 12px;
+      box-shadow: 0 8px 20px rgba(90, 169, 230, 0.14);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .handbook-header::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 6px;
+      background: repeating-linear-gradient(90deg, #7CC6FE 0, #7CC6FE 16px, #FFE680 16px, #FFE680 32px, #FFB3C6 32px, #FFB3C6 48px);
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+      gap: 8px;
+    }
+
+    .school-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--cinna-blue);
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .sync-pill {
+      background: var(--daisy-yellow);
+      color: #6E4E00;
+      border: 1.5px solid #F3C64F;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 2px 6px rgba(224, 159, 31, 0.2);
+      transition: transform 0.12s;
+    }
+
+    .sync-pill:active { transform: scale(0.95); }
+
+    .hero-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .mascot-box {
+      width: 108px;
+      height: 98px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: floaty 3.2s ease-in-out infinite;
+    }
+
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .handbook-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .handbook-main-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--cinna-deep);
+      margin: 0 0 6px;
+      line-height: 1.25;
+    }
+
+    .name-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .badge-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 10px;
+      background: #EAF6FF;
+      color: var(--cinna-deep);
+      border: 1px solid #C5E4FF;
+    }
+
+    .badge-tag.principal {
+      background: #FFF8DB;
+      color: #7A5600;
+      border-color: #F7DC79;
+    }
+
+    .mood-bubble {
+      font-size: 11.5px;
+      color: #547387;
+      background: #F7FBFF;
+      border-radius: 10px;
+      padding: 5px 8px;
+      border: 1px dashed #B9DDFB;
+      line-height: 1.35;
+    }
+
+    /* Stats Summary Strip */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .stat-card {
+      background: var(--sky-card);
+      border: 2px solid var(--sky-border);
+      border-radius: 16px;
+      padding: 8px 4px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(90, 169, 230, 0.08);
+    }
+
+    .stat-card.alert-gift {
+      background: #FFF3F7;
+      border-color: #FFB8CB;
+    }
+
+    .stat-card.merit-stat {
+      background: #F1FBF6;
+      border-color: #B4E8CF;
+    }
+
+    .stat-num {
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1.1;
+      color: var(--cinna-deep);
+    }
+
+    .stat-card.alert-gift .stat-num { color: var(--pink-stamp); }
+    .stat-card.merit-stat .stat-num { color: var(--green-stamp); }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* Quick Action Dual Buttons */
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .big-btn {
+      border: none;
+      border-radius: 18px;
+      padding: 13px 10px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+
+    .big-btn:active { transform: scale(0.96); }
+
+    .btn-demerit {
+      background: linear-gradient(135deg, #FF7597 0%, #FF5C82 100%);
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(255, 92, 130, 0.28);
+    }
+
+    .btn-merit {
+      background: linear-gradient(135deg, #4CC99B 0%, #34B082 100%);
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(52, 176, 130, 0.26);
+    }
+
+    /* Section Card */
+    .card {
+      background: #FFFFFF;
+      border: 2px solid var(--sky-border);
+      border-radius: 22px;
+      padding: 14px;
+      margin-top: 14px;
+      box-shadow: 0 6px 16px rgba(90, 169, 230, 0.08);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--cinna-deep);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+    }
+
+    .rule-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 700;
+      background: #F2F9FF;
+      padding: 3px 8px;
+      border-radius: 99px;
+    }
+
+    /* 9-Grid Primary School Stamp Card */
+    .stamp-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stamp-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 7px;
+      align-items: center;
+      background: #F8FCFF;
+      border: 1.5px dashed #C9E6FF;
+      border-radius: 14px;
+      padding: 7px 8px;
+    }
+
+    .stamp-cell {
+      height: 50px;
+      border-radius: 11px;
+      border: 2px dashed #CBE4F9;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      font-size: 10px;
+      color: #B0C9DC;
+      font-weight: 700;
+    }
+
+    .stamp-cell.stamped {
+      border: 2px solid #FF8DA6;
+      background: #FFF4F7;
+      color: var(--pink-stamp);
+      animation: popStamp 0.28s cubic-bezier(0.2, 1.4, 0.4, 1);
+    }
+
+    @keyframes popStamp {
+      0% { transform: scale(1.45) rotate(-12deg); opacity: 0.4; }
+      100% { transform: scale(1) rotate(-5deg); opacity: 1; }
+    }
+
+    .stamp-seal {
+      border: 2px solid var(--pink-stamp);
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--pink-stamp);
+      transform: rotate(-8deg);
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: inset 0 0 0 1px rgba(255,107,139,0.3);
+    }
+
+    .minor-badge {
+      width: 58px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 6px 4px;
+      border-radius: 10px;
+      background: #EEF6FC;
+      color: #8AA7BC;
+      border: 1.5px solid #D8EAF8;
+      line-height: 1.2;
+    }
+
+    .minor-badge.active-minor {
+      background: #FFE8EE;
+      color: #D93B65;
+      border-color: #FF9FB6;
+    }
+
+    .minor-badge.active-major {
+      background: linear-gradient(135deg, #FFE082, #FFB3C6);
+      color: #7A1C3A;
+      border-color: #FF85A2;
+    }
+
+    /* Filter Pills */
+    .filter-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .filter-pill {
+      border: 1.5px solid #CFE8FF;
+      background: #F5FAFF;
+      color: #5C7E96;
+      border-radius: 99px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .filter-pill.active {
+      background: var(--cinna-blue);
+      color: #fff;
+      border-color: var(--cinna-blue);
+    }
+
+    /* Record List */
+    .record-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .record-item {
+      border: 1.8px solid #E1F0FC;
+      border-radius: 16px;
+      padding: 11px 12px;
+      background: #FCFDFE;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      position: relative;
+    }
+
+    .record-item.demerit-item { border-left: 5px solid var(--pink-stamp); }
+    .record-item.merit-item { border-left: 5px solid var(--green-stamp); }
+    .record-item.offset-item {
+      opacity: 0.72;
+      background: #F6F9FB;
+      border-left: 5px solid #A0B9CC;
+    }
+
+    .rec-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 3px;
+    }
+
+    .rec-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .offset-tag {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--green-stamp);
+      background: var(--green-soft);
+      border: 1px solid #9CE0C2;
+      padding: 2px 8px;
+      border-radius: 8px;
+    }
+
+    .rec-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-offset {
+      background: #FFF3C4;
+      color: #875D00;
+      border: 1.5px solid #F5D061;
+    }
+
+    .btn-del {
+      background: transparent;
+      color: #B2C6D6;
+      font-size: 13px;
+      padding: 2px 5px;
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--text-muted);
+      font-size: 13px;
+      background: #F8FCFF;
+      border-radius: 14px;
+      border: 1.5px dashed #CFE7FB;
+    }
+
+    /* Gift Banner */
+    .gift-hero {
+      background: linear-gradient(135deg, #FFF0F5 0%, #FFF9E6 100%);
+      border: 2px solid #FFC4D6;
+      border-radius: 20px;
+      padding: 16px;
+      text-align: center;
+      margin-top: 14px;
+    }
+
+    .gift-big-count {
+      font-size: 34px;
+      font-weight: 900;
+      color: #E64973;
+      margin: 4px 0;
+    }
+
+    .btn-primary-full {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      background: linear-gradient(135deg, #5AA9E6 0%, #3E8EDE 100%);
+      color: #fff;
+      margin-top: 10px;
+      box-shadow: 0 5px 12px rgba(62, 142, 222, 0.24);
+    }
+
+    .btn-pink-full {
+      background: linear-gradient(135deg, #FF7597 0%, #E84A72 100%);
+      box-shadow: 0 5px 12px rgba(232, 74, 114, 0.25);
+    }
+
+    /* Wishlist input row */
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .text-input {
+      flex: 1;
+      border: 1.8px solid #C6E3FA;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+      color: var(--text-main);
+      background: #FAFDFF;
+    }
+
+    .text-input:focus {
+      border-color: var(--cinna-blue);
+      background: #fff;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 2px solid #D4ECFF;
+      display: flex;
+      justify-content: space-around;
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+      max-width: 480px;
+      margin: 0 auto;
+      border-radius: 22px 22px 0 0;
+      box-shadow: 0 -4px 16px rgba(90, 169, 230, 0.12);
+    }
+
+    .nav-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 4px;
+      color: #8BA7BC;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      border-radius: 14px;
+      position: relative;
+    }
+
+    .nav-btn.active {
+      color: var(--cinna-deep);
+      background: #EAF6FF;
+    }
+
+    .nav-icon { font-size: 19px; line-height: 1.1; }
+
+    .nav-badge {
+      position: absolute;
+      top: 2px;
+      right: 18%;
+      background: var(--pink-stamp);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      min-width: 17px;
+      height: 17px;
+      border-radius: 99px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    /* Modals */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(32, 58, 76, 0.45);
+      backdrop-filter: blur(3px);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-mask.open { display: flex; }
+
+    .modal-sheet {
+      background: #FFFFFF;
+      width: 100%;
+      max-width: 480px;
+      border-radius: 26px 26px 0 0;
+      padding: 18px 16px calc(22px + env(safe-area-inset-bottom));
+      max-height: 88vh;
+      overflow-y: auto;
+      animation: slideUp 0.22s ease-out;
+      border-top: 3px solid var(--sky-border);
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--cinna-deep);
+      margin: 0;
+    }
+
+    .close-x {
+      border: none;
+      background: #EFF6FC;
+      color: #5C7E96;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .preset-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .preset-chip {
+      border: 1.5px solid #D0E8FC;
+      background: #F5FAFF;
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 7px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .preset-chip:active, .preset-chip.selected {
+      background: #FFE8EE;
+      border-color: var(--pink-stamp);
+      color: #B8254F;
+    }
+
+    .preset-chip.merit-chip:active, .preset-chip.merit-chip.selected {
+      background: #E5F9F0;
+      border-color: var(--green-stamp);
+      color: #1A7A56;
+    }
+
+    .level-selector {
+      display: flex;
+      gap: 6px;
+      margin: 8px 0 14px;
+    }
+
+    .lvl-btn {
+      flex: 1;
+      padding: 8px 4px;
+      border-radius: 10px;
+      border: 1.5px solid #DCEBFA;
+      background: #F9FCFF;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .lvl-btn.active {
+      background: #FFF0F3;
+      border-color: var(--pink-stamp);
+      color: var(--pink-stamp);
+    }
+
+    .lvl-btn.merit-lvl.active {
+      background: #EAFAF3;
+      border-color: var(--green-stamp);
+      color: var(--green-stamp);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(40, 68, 88, 0.94);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 800;
+      z-index: 200;
+      display: none;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+      white-space: nowrap;
+    }
+
+    .grade-circle {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 3px solid var(--pink-stamp);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--pink-stamp);
+      transform: rotate(-8deg);
+      background: #FFF8FA;
+      flex-shrink: 0;
+    }
+
+    .log-card {
+      border: 2px solid #D5EBFF;
+      border-radius: 16px;
+      padding: 12px;
+      background: #FAFDFF;
+      margin-bottom: 10px;
+    }
+
+    .tab-page { display: none; }
+    .tab-page.active { display: block; }
+  </style>
+</head>
+<body>
+  <div class="cloud-bg"></div>
+  <div id="toast" class="toast"></div>
+
+  <div class="app-wrap">
+    <!-- HEADER -->
+    <header class="handbook-header">
+      <div class="top-bar">
+        <div class="school-title">☁️ 玉桂狗皇家小學・<span id="quarterLabelTop">2026 Q4</span></div>
+        <button class="sync-pill" onclick="openModal('syncModal')">🌼 分享 / 同步</button>
+      </div>
+
+      <div class="hero-row">
+        <div class="mascot-box" id="mascotBox"></div>
+        <div class="handbook-meta">
+          <h1 class="handbook-main-title">Monkey 操行小氣簿</h1>
+          <div class="name-badges">
+            <span class="badge-tag">🐵 學生：Monkey</span>
+            <span class="badge-tag principal">🌼 校長：🌼🌼</span>
+          </div>
+          <div class="mood-bubble" id="moodText">本季表現乖巧，繼續保持錫住 🌼🌼！</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- TAB 1: HANDBOOK -->
+    <main id="tab-home" class="tab-page active">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-num" id="statDemerits">0</div>
+          <div class="stat-label">生效缺點</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="statMinors">0</div>
+          <div class="stat-label">累積小過</div>
+        </div>
+        <div class="stat-card alert-gift">
+          <div class="stat-num" id="statGifts">0</div>
+          <div class="stat-label">欠🌼🌼禮物</div>
+        </div>
+        <div class="stat-card merit-stat">
+          <div class="stat-num" id="statMerits">0</div>
+          <div class="stat-label">可用優點</div>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button class="big-btn btn-demerit" onclick="openRecordModal('demerit')">💢 記 Monkey 缺點</button>
+        <button class="big-btn btn-merit" onclick="openRecordModal('merit')">🌟 加 Monkey 優點</button>
+      </div>
+
+      <!-- 9-GRID STAMP CARD -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">💮 小學手冊累積印仔格</h2>
+          <span class="rule-hint" id="cycleHint">第 1 張大過卡 (0/9)</span>
+        </div>
+        <div style="font-size:11.5px;color:#6A889E;margin-bottom:9px;">
+          校規：<b>3個缺點＝1個小過</b>｜<b>3個小過＝1個大過（要買禮物俾🌼🌼！）</b>
+        </div>
+        <div class="stamp-rows" id="stampGrid"></div>
+      </section>
+
+      <!-- RECORDS LIST -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">📖 本季操行紀錄簿</h2>
+          <span class="rule-hint" id="totalRecCount">0 項紀錄</span>
+        </div>
+        <div class="filter-bar">
+          <button class="filter-pill active" onclick="setFilter('all', this)">全部</button>
+          <button class="filter-pill" onclick="setFilter('demerit', this)">💢 生效缺點</button>
+          <button class="filter-pill" onclick="setFilter('merit', this)">🌟 優點</button>
+          <button class="filter-pill" onclick="setFilter('offset', this)">✨ 已抵銷</button>
+        </div>
+        <div class="record-list" id="recordList"></div>
+      </section>
+    </main>
+
+    <!-- TAB 2: GIFTS & WISHLIST -->
+    <main id="tab-gifts" class="tab-page">
+      <div class="gift-hero">
+        <div style="font-size:13px;font-weight:800;color:#9C4160;">🎁 Monkey 目前欠 🌼🌼 禮物總數</div>
+        <div class="gift-big-count"><span id="giftPageCount">0</span> 份</div>
+        <div style="font-size:12px;color:#7D5A68;" id="giftBreakdown">累積大過 0 次 ＋ 上季滾存 0 份 － 已找數 0 份</div>
+        <button class="btn-primary-full btn-pink-full" onclick="openSettleGiftModal()">🎀 Monkey 買咗禮物！登記找數簽收</button>
+      </div>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">🌼 🌼🌼嘅禮物心願清單</h2>
+          <span class="rule-hint">大過找數參考</span>
+        </div>
+        <div class="input-row">
+          <input id="wishInput" class="text-input" placeholder="輸入🌼🌼想要嘅禮物（例如：玉桂狗公仔、甜品...）" />
+          <button class="mini-btn" style="background:var(--daisy-yellow);color:#6B4C00;padding:0 14px;font-size:13px;" onclick="addWish()">＋加入</button>
+        </div>
+        <div class="record-list" id="wishList"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">💮 已簽收禮物紀錄</h2>
+        </div>
+        <div class="record-list" id="settledGiftList"></div>
+      </section>
+    </main>
+
+    <!-- TAB 3: QUARTERLY SETTLEMENT & LOGS -->
+    <main id="tab-logs" class="tab-page">
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">🎓 本季操行成績表預覽</h2>
+          <span class="rule-hint" id="settleQuarterTag">2026 Q4</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;background:#F6FBFF;padding:12px;border-radius:16px;border:1.5px solid #D5ECFF;">
+          <div class="grade-circle" id="previewGrade">A+</div>
+          <div style="flex:1;font-size:12.5px;line-height:1.6;">
+            <div><b>學生：</b>Monkey ｜ <b>審批：</b>🌼🌼</div>
+            <div id="previewStatsLine">生效缺點 0 個 ｜ 小過 0 次 ｜ 大過 0 次</div>
+            <div style="color:#E04870;font-weight:800;" id="previewGiftLine">未找數禮物：0 份</div>
+          </div>
+        </div>
+        <button class="btn-primary-full" onclick="openModal('settleQuarterModal')">📜 季尾正式結算（封存入 Log 檔案館）</button>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">🗄️ 歷季結算 Log 檔案館</h2>
+          <span class="rule-hint" id="logCountHint">0 季紀錄</span>
+        </div>
+        <div id="logArchiveList"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('home', this)">
+      <span class="nav-icon">📘</span>
+      <span>手冊印仔</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('gifts', this)">
+      <span class="nav-icon">🎁</span>
+      <span>禮物櫃</span>
+      <span class="nav-badge" id="giftNavBadge" style="display:none;">0</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('logs', this)">
+      <span class="nav-icon">🗄️</span>
+      <span>每季結算Log</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: ADD DEMERIT / MERIT -->
+  <div class="modal-mask" id="recordModal" onclick="maskClose(event, 'recordModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title" id="recModalTitle">💢 記 Monkey 缺點</h3>
+        <button class="close-x" onclick="closeModal('recordModal')">✕</button>
+      </div>
+      <div style="font-size:12px;font-weight:800;color:var(--text-muted);margin-bottom:7px;">⚡ 一鍵快選常見項目：</div>
+      <div class="preset-grid" id="presetContainer"></div>
+
+      <div style="font-size:12px;font-weight:800;color:var(--text-muted);margin-bottom:6px;">✍️ 自訂事由 / 補充詳情：</div>
+      <input id="recReasonInput" class="text-input" style="width:100%;margin-bottom:10px;" placeholder="輸入具體發生咩事..." />
+
+      <div style="font-size:12px;font-weight:800;color:var(--text-muted);" id="lvlLabel">🔥 🌼🌼嬲豬指數：</div>
+      <div class="level-selector" id="lvlSelector"></div>
+
+      <button class="btn-primary-full" id="recSubmitBtn" onclick="submitRecord()">💮 啪！蓋印確認</button>
+    </div>
+  </div>
+
+  <!-- MODAL: OFFSET DEMERIT WITH MERIT -->
+  <div class="modal-mask" id="offsetModal" onclick="maskClose(event, 'offsetModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title">✨ 申請用優點抵銷缺點</h3>
+        <button class="close-x" onclick="closeModal('offsetModal')">✕</button>
+      </div>
+      <div id="offsetTargetBox" style="background:#FFF3F6;padding:10px 12px;border-radius:12px;font-size:13px;font-weight:800;color:#C4345C;margin-bottom:12px;"></div>
+      <div style="font-size:12px;font-weight:800;color:var(--text-muted);margin-bottom:8px;">揀選要用邊一個「可用優點」去抵銷：</div>
+      <div class="record-list" id="availableMeritChoices"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: SETTLE GIFT -->
+  <div class="modal-mask" id="settleGiftModal" onclick="maskClose(event, 'settleGiftModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title">🎀 登記禮物找數（🌼🌼簽收）</h3>
+        <button class="close-x" onclick="closeModal('settleGiftModal')">✕</button>
+      </div>
+      <div style="font-size:12px;font-weight:800;color:var(--text-muted);margin-bottom:6px;">由🌼🌼心願清單快選：</div>
+      <div class="preset-grid" id="giftWishPresets"></div>
+      <div style="font-size:12px;font-weight:800;color:var(--text-muted);margin-bottom:6px;">🎁 送出嘅禮物名稱：</div>
+      <input id="settledGiftInput" class="text-input" style="width:100%;margin-bottom:12px;" placeholder="例如：Cinnamoroll 限定精品 / 大餐..." />
+      <button class="btn-primary-full btn-pink-full" onclick="confirmSettleGift()">💮 🌼🌼蓋印確認收貨！</button>
+    </div>
+  </div>
+
+  <!-- MODAL: QUARTERLY SETTLEMENT -->
+  <div class="modal-mask" id="settleQuarterModal" onclick="maskClose(event, 'settleQuarterModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title">📜 季尾成績表正式結算</h3>
+        <button class="close-x" onclick="closeModal('settleQuarterModal')">✕</button>
+      </div>
+      <div style="font-size:12px;font-weight:800;color:var(--text-muted);margin-bottom:5px;">結算季度名稱：</div>
+      <input id="quarterNameInput" class="text-input" style="width:100%;margin-bottom:10px;" value="2026 Q4 (10-12月)" />
+
+      <div style="font-size:12px;font-weight:800;color:var(--text-muted);margin-bottom:5px;">🌼 🌼🌼校長季尾評語：</div>
+      <input id="principalCommentInput" class="text-input" style="width:100%;margin-bottom:12px;" placeholder="例如：今個季度算乖啦，下季唔准再遲到！" />
+
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;background:#FFF7FA;padding:10px;border-radius:12px;border:1px solid #FFC9D9;margin-bottom:12px;">
+        <input type="checkbox" id="carryGiftCheck" checked style="width:18px;height:18px;" />
+        <span>將未找數嘅禮物自動滾存去下一季（唔會一筆勾銷！）</span>
+      </label>
+
+      <div style="font-size:12px;font-weight:800;color:var(--text-muted);margin-bottom:5px;">下一季新季度名稱：</div>
+      <input id="nextQuarterInput" class="text-input" style="width:100%;margin-bottom:12px;" value="2027 Q1 (1-3月)" />
+
+      <button class="btn-primary-full" onclick="confirmQuarterSettlement()">✅ 確認結算並存入歷季 Log</button>
+    </div>
+  </div>
+
+  <!-- MODAL: SYNC & SHARE FOR 🌼🌼 -->
+  <div class="modal-mask" id="syncModal" onclick="maskClose(event, 'syncModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title">🌼 傳送俾 🌼🌼 ＆ 雙機同步</h3>
+        <button class="close-x" onclick="closeModal('syncModal')">✕</button>
+      </div>
+
+      <!-- Cloud Sync -->
+      <div style="background:#F2F9FF;border:1.5px solid #C2E2FF;border-radius:16px;padding:12px;margin-bottom:12px;">
+        <div style="font-size:13.5px;font-weight:900;color:var(--cinna-deep);margin-bottom:4px;">☁️ 雙人即時雲端同步暗號</div>
+        <div style="font-size:11.5px;color:#5D7D94;margin-bottom:8px;">
+          Monkey 同 🌼🌼 兩部手機輸入同一組秘密暗號，撳「上傳 / 讀取雲端」即可隔空同步所有印仔紀錄！
+        </div>
+        <div class="input-row" style="margin-bottom:8px;">
+          <input id="syncRoomInput" class="text-input" placeholder="例如：monkey-daisy-520" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="mini-btn" style="background:var(--cinna-blue);color:#fff;padding:10px;" onclick="cloudPush()">⬆️ 上傳最新紀錄</button>
+          <button class="mini-btn" style="background:var(--daisy-yellow);color:#6B4C00;padding:10px;" onclick="cloudPull()">⬇️ 讀取對方更新</button>
+        </div>
+        <div id="syncStatusMsg" style="font-size:11px;color:#4C7896;margin-top:6px;font-weight:700;"></div>
+      </div>
+
+      <!-- WhatsApp Report -->
+      <button class="btn-primary-full" style="background:linear-gradient(135deg,#34B37E,#229A68);margin-top:0;margin-bottom:10px;" onclick="copyWhatsAppReport()">
+        💬 一鍵複製 WhatsApp 操行成績單俾 🌼🌼
+      </button>
+
+      <!-- Offline Backup Code -->
+      <div style="background:#FFFBF0;border:1.5px solid #F5DF9D;border-radius:16px;padding:12px;">
+        <div style="font-size:13px;font-weight:900;color:#7A5800;margin-bottom:4px;">🔐 離線備份碼（無網絡都可 WhatsApp 傳送）</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">
+          <button class="mini-btn" style="background:#FFE699;color:#664900;padding:9px;" onclick="exportBackupCode()">📋 複製備份碼</button>
+          <button class="mini-btn" style="background:#FFF;border:1.5px solid #E6C86E;color:#664900;padding:9px;" onclick="importBackupCode()">📥 貼上備份碼還原</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "monkey_daisy_handbook_v2";
+
+    // Tailored presets for Monkey & 🌼🌼 (strictly excluding massage, hair-drying, carrying bag, flowers, reporting whereabouts)
+    const DEMERIT_PRESETS = [
+      "已讀不回 / 覆訊息太敷衍",
+      "掛住打機唔理🌼🌼",
+      "食晒最後一啖好嘢食",
+      "講嘢語氣唔好 / 駁嘴",
+      "遲到令🌼🌼等太耐",
+      "唔記得應承過🌼🌼嘅事",
+      "影相將🌼🌼影到勁醜樣",
+      "問食咩求其答「隨便啦」"
+    ];
+
+    const MERIT_PRESETS = [
+      "主動買好嘢食餵飽🌼🌼",
+      "記得🌼🌼講過嘅小細節",
+      "主動Plan好行程 / 訂好餐廳",
+      "🌼🌼唔開心時即刻氹返開心",
+      "影相將🌼🌼影到超靚",
+      "陪🌼🌼行街超有耐性",
+      "準備小驚喜俾🌼🌼",
+      "乖乖認錯態度一百分"
+    ];
+
+    const defaultState = {
+      quarter: "2026 Q4",
+      syncRoom: "monkey-daisy-520",
+      carryOverGifts: 0,
+      records: [],      // { id, type:'demerit'|'merit', reason, level, date, offsetById, offsetTargetId }
+      wishlist: [
+        { id: "w1", title: "玉桂狗 Cinnamoroll 精品公仔", done: false },
+        { id: "w2", title: "請🌼🌼食大餐 / 精緻甜品", done: false }
+      ],
+      settledGifts: [], // { id, title, date, quarter }
+      logs: []          // archived quarters
+    };
+
+    let state = loadState();
+    let currentFilter = "all";
+    let modalMode = "demerit";
+    let selectedLevel = 3;
+    let pendingOffsetDemeritId = null;
+
+    function loadState() {
+      try {
+        // Check URL hash sync first if opened via shared hash link
+        if (location.hash && location.hash.startsWith("#sync=")) {
+          const encoded = location.hash.slice(6);
+          const decoded = JSON.parse(decodeURIComponent(escape(atob(encoded))));
+          if (decoded && Array.isArray(decoded.records)) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(decoded));
+            history.replaceState(null, "", location.pathname + location.search);
+            return decoded;
+          }
+        }
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? Object.assign({}, defaultState, JSON.parse(raw)) : JSON.parse(JSON.stringify(defaultState));
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2300);
+    }
+
+    function calcStats() {
+      const activeDemerits = state.records.filter(r => r.type === "demerit" && !r.offsetById);
+      const availableMerits = state.records.filter(r => r.type === "merit" && !r.offsetTargetId);
+      const netDemeritCount = activeDemerits.length;
+      const minorCount = Math.floor(netDemeritCount / 3);
+      const majorCount = Math.floor(netDemeritCount / 9);
+      const currentQuarterSettled = state.settledGifts.filter(g => g.quarter === state.quarter).length;
+      const giftsOwed = Math.max(0, state.carryOverGifts + majorCount - currentQuarterSettled);
+
+      let grade = "A+";
+      if (netDemeritCount >= 9) grade = "D";
+      else if (netDemeritCount >= 6) grade = "C";
+      else if (netDemeritCount >= 3) grade = "B";
+      else if (netDemeritCount >= 1) grade = "A";
+
+      return {
+        activeDemerits,
+        availableMerits,
+        netDemeritCount,
+        minorCount,
+        majorCount,
+        currentQuarterSettled,
+        giftsOwed,
+        grade
+      };
+    }
+
+    function getCinnamorollSVG(mood) {
+      // Adorable Cinnamoroll with floppy ears, rosy cheeks, blue eyes, and little 🌼 daisies!
+      const isGift = mood === "gift";
+      const isSad = mood === "sad";
+      const eyes = isSad
+        ? `<path d="M40 50 Q44 46 48 50" stroke="#3A6B9C" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+           <path d="M68 50 Q72 46 76 50" stroke="#3A6B9C" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+           <circle cx="39" cy="55" r="2.2" fill="#6EC6FF"/>
+           <circle cx="77" cy="55" r="2.2" fill="#6EC6FF"/>`
+        : `<ellipse cx="43" cy="49" rx="3.4" ry="4.5" fill="#3A7CA5"/>
+           <circle cx="42" cy="47.5" r="1.2" fill="#FFF"/>
+           <ellipse cx="73" cy="49" rx="3.4" ry="4.5" fill="#3A7CA5"/>
+           <circle cx="72" cy="47.5" r="1.2" fill="#FFF"/>`;
+
+      const mouth = isSad
+        ? `<path d="M53 56 Q58 52 63 56" stroke="#3A6B9C" stroke-width="2.2" fill="none" stroke-linecap="round"/>`
+        : `<path d="M52 53 Q55 57 58 53 Q61 57 64 53" stroke="#3A6B9C" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+
+      const badgeProp = isGift
+        ? `<g transform="translate(42,63)">
+             <rect x="0" y="4" width="32" height="22" rx="4" fill="#FF7597" stroke="#E04870" stroke-width="1.5"/>
+             <rect x="13" y="4" width="6" height="22" fill="#FFE680"/>
+             <path d="M16 4 C10 -3, 5 4, 16 6 C27 4, 22 -3, 16 4 Z" fill="#FFE680" stroke="#E09F1F" stroke-width="1"/>
+           </g>`
+        : `<g transform="translate(49,14)">
+             <path d="M0 10 L3 2 L9 7 L15 2 L18 10 Z" fill="#FFE066" stroke="#E09F1F" stroke-width="1.4"/>
+           </g>`;
+
+      return `
+      <svg viewBox="0 0 116 96" width="106" height="92">
+        <!-- Floppy Left & Right Ears -->
+        <path d="M32 38 C10 34, 2 56, 12 66 C20 73, 33 62, 36 52 Z" fill="#FFFFFF" stroke="#8EC5EE" stroke-width="2.4"/>
+        <path d="M84 38 C106 34, 114 56, 104 66 C96 73, 83 62, 80 52 Z" fill="#FFFFFF" stroke="#8EC5EE" stroke-width="2.4"/>
+        <!-- Body -->
+        <ellipse cx="58" cy="74" rx="22" ry="15" fill="#FFFFFF" stroke="#8EC5EE" stroke-width="2.2"/>
+        <!-- Cinnamon Swirl Tail -->
+        <circle cx="83" cy="75" r="7" fill="#FFFFFF" stroke="#8EC5EE" stroke-width="2"/>
+        <path d="M81 75 A3 3 0 1 1 85 77" stroke="#8EC5EE" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        <!-- Head -->
+        <ellipse cx="58" cy="46" rx="30" ry="23" fill="#FFFFFF" stroke="#8EC5EE" stroke-width="2.5"/>
+        <!-- Cheeks -->
+        <ellipse cx="35" cy="54" rx="5.5" ry="3.2" fill="#FFB3C6" opacity="0.75"/>
+        <ellipse cx="81" cy="54" rx="5.5" ry="3.2" fill="#FFB3C6" opacity="0.75"/>
+        ${eyes}
+        ${mouth}
+        <!-- Cute Daisy Flower on Ear -->
+        <g transform="translate(80,28)">
+          <circle cx="0" cy="-5" r="3.2" fill="#FFF" stroke="#E5C158" stroke-width="1"/>
+          <circle cx="5" cy="0" r="3.2" fill="#FFF" stroke="#E5C158" stroke-width="1"/>
+          <circle cx="0" cy="5" r="3.2" fill="#FFF" stroke="#E5C158" stroke-width="1"/>
+          <circle cx="-5" cy="0" r="3.2" fill="#FFF" stroke="#E5C158" stroke-width="1"/>
+          <circle cx="0" cy="0" r="3.2" fill="#FFD43B"/>
+        </g>
+        ${badgeProp}
+      </svg>`;
+    }
+
+    function renderAll() {
+      const s = calcStats();
+      document.getElementById("quarterLabelTop").textContent = state.quarter;
+      document.getElementById("settleQuarterTag").textContent = state.quarter;
+      document.getElementById("syncRoomInput").value = state.syncRoom || "monkey-daisy-520";
+
+      document.getElementById("statDemerits").textContent = s.netDemeritCount;
+      document.getElementById("statMinors").textContent = s.minorCount;
+      document.getElementById("statGifts").textContent = s.giftsOwed;
+      document.getElementById("statMerits").textContent = s.availableMerits.length;
+
+      // Mascot & Mood
+      let mood = "good";
+      let moodMsg = "Monkey 表現超乖巧！繼續錫住 🌼🌼 保持零缺點～";
+      if (s.giftsOwed > 0) {
+        mood = "gift";
+        moodMsg = `🚨 警號！Monkey 累積大過，目前欠 🌼🌼 ${s.giftsOwed} 份禮物未找數！`;
+      } else if (s.netDemeritCount >= 3) {
+        mood = "sad";
+        moodMsg = `Monkey 已經有 ${s.minorCount} 個小過啦，快啲儲優點申請抵銷！`;
+      } else if (s.netDemeritCount > 0) {
+        moodMsg = `仲差 ${3 - (s.netDemeritCount % 3)} 個缺點就變小過，Monkey 醒定啲呀！`;
+      }
+      document.getElementById("mascotBox").innerHTML = getCinnamorollSVG(mood);
+      document.getElementById("moodText").textContent = moodMsg;
+
+      // Nav badge
+      const badge = document.getElementById("giftNavBadge");
+      if (s.giftsOwed > 0) {
+        badge.style.display = "flex";
+        badge.textContent = s.giftsOwed;
+      } else {
+        badge.style.display = "none";
+      }
+
+      renderStampGrid(s);
+      renderRecordList(s);
+      renderGiftsTab(s);
+      renderLogsTab(s);
+    }
+
+    function renderStampGrid(s) {
+      // Current card progress (0-9; if exact multiple > 0, show full 9/9 celebration card!)
+      const cardNum = Math.floor(s.netDemeritCount / 9) + 1;
+      const filledInCard = s.netDemeritCount === 0 ? 0 : (s.netDemeritCount % 9 === 0 ? 9 : s.netDemeritCount % 9);
+      document.getElementById("cycleHint").textContent =
+        s.majorCount > 0 && s.netDemeritCount % 9 === 0
+          ? `已集齊第 ${s.majorCount} 張大過卡 (9/9) 🎁`
+          : `第 ${cardNum} 張大過卡 (${filledInCard}/9)`;
+
+      const grid = document.getElementById("stampGrid");
+      let html = "";
+      for (let row = 0; row < 3; row++) {
+        const rowFilled = filledInCard >= (row + 1) * 3;
+        let cellsHtml = "";
+        for (let col = 0; col < 3; col++) {
+          const idx = row * 3 + col + 1;
+          const isStamped = idx <= filledInCard;
+          cellsHtml += `
+            <div class="stamp-cell ${isStamped ? 'stamped' : ''}">
+              ${isStamped ? `<div class="stamp-seal">缺點<br>#${idx}</div>` : `第 ${idx} 格`}
+            </div>`;
+        }
+        const isLastRow = row === 2;
+        const badgeClass = rowFilled ? (isLastRow ? "active-major" : "active-minor") : "";
+        const badgeLabel = isLastRow
+          ? (rowFilled ? "🎁 大過！<br>買禮物" : "3小過<br>＝1大過")
+          : (rowFilled ? `⚠️ 小過<br>x${row + 1}` : `滿3格<br>＝小過${row + 1}`);
+
+        html += `<div class="stamp-row">${cellsHtml}<div class="minor-badge ${badgeClass}">${badgeLabel}</div></div>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    function setFilter(f, btn) {
+      currentFilter = f;
+      document.querySelectorAll(".filter-pill").forEach(el => el.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderRecordList(calcStats());
+    }
+
+    function renderRecordList(s) {
+      document.getElementById("totalRecCount").textContent = `${state.records.length} 項紀錄`;
+      const box = document.getElementById("recordList");
+      let list = [...state.records].reverse();
+
+      if (currentFilter === "demerit") list = list.filter(r => r.type === "demerit" && !r.offsetById);
+      else if (currentFilter === "merit") list = list.filter(r => r.type === "merit");
+      else if (currentFilter === "offset") list = list.filter(r => r.offsetById || r.offsetTargetId);
+
+      if (list.length === 0) {
+        box.innerHTML = `<div class="empty-box">☁️ 暫時仲未有相關操行紀錄～<br>撳上面掣幫 Monkey 記低表現啦！</div>`;
+        return;
+      }
+
+      box.innerHTML = list.map(r => {
+        const isDemerit = r.type === "demerit";
+        const isOffset = Boolean(r.offsetById || r.offsetTargetId);
+        const icons = isDemerit ? "🔥".repeat(r.level || 1) : "💛".repeat(r.level || 1);
+
+        let statusHtml = "";
+        if (isDemerit && r.offsetById) {
+          const m = state.records.find(x => x.id === r.offsetById);
+          statusHtml = `<div class="offset-tag">✨ 🌼🌼准予抵銷（已用優點：${m ? escapeHtml(m.reason) : '優點'}）</div>`;
+        } else if (!isDemerit && r.offsetTargetId) {
+          const d = state.records.find(x => x.id === r.offsetTargetId);
+          statusHtml = `<div class="offset-tag">✨ 已用嚟抵銷缺點：${d ? escapeHtml(d.reason) : '缺點'}</div>`;
+        }
+
+        const canOffset = isDemerit && !r.offsetById && s.availableMerits.length > 0;
+
+        return `
+          <div class="record-item ${isOffset ? 'offset-item' : (isDemerit ? 'demerit-item' : 'merit-item')}">
+            <div style="flex:1;min-width:0;">
+              <div class="rec-title">${isDemerit ? '💢' : '🌟'} ${escapeHtml(r.reason)}</div>
+              <div class="rec-meta">
+                <span>📅 ${r.date}</span>
+                <span>${icons}</span>
+                <span>💮 🌼🌼蓋印</span>
+              </div>
+              ${statusHtml}
+            </div>
+            <div class="rec-actions">
+              ${canOffset ? `<button class="mini-btn btn-offset" onclick="openOffsetModal('${r.id}')">✨ 抵銷</button>` : ''}
+              <button class="mini-btn btn-del" onclick="deleteRecord('${r.id}')" title="刪除">🗑️</button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function openRecordModal(mode) {
+      modalMode = mode;
+      selectedLevel = 3;
+      const isDemerit = mode === "demerit";
+      document.getElementById("recModalTitle").textContent = isDemerit ? "💢 記 Monkey 缺點" : "🌟 加 Monkey 優點";
+      document.getElementById("lvlLabel").textContent = isDemerit ? "🔥 🌼🌼嬲豬指數：" : "💛 🌼🌼甜度加分：";
+      document.getElementById("recReasonInput").value = "";
+
+      const submitBtn = document.getElementById("recSubmitBtn");
+      submitBtn.style.background = isDemerit
+        ? "linear-gradient(135deg, #FF7597 0%, #E84A72 100%)"
+        : "linear-gradient(135deg, #4CC99B 0%, #34B082 100%)";
+
+      const presets = isDemerit ? DEMERIT_PRESETS : MERIT_PRESETS;
+      document.getElementById("presetContainer").innerHTML = presets.map(p => `
+        <button type="button" class="preset-chip ${isDemerit ? '' : 'merit-chip'}" onclick="pickPreset(this, '${p.replace(/'/g, "\\'")}')">${p}</button>
+      `).join("");
+
+      renderLevelButtons();
+      openModal("recordModal");
+    }
+
+    function pickPreset(btn, text) {
+      document.querySelectorAll("#presetContainer .preset-chip").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      document.getElementById("recReasonInput").value = text;
+    }
+
+    function renderLevelButtons() {
+      const isDemerit = modalMode === "demerit";
+      const sym = isDemerit ? "🔥" : "💛";
+      let html = "";
+      for (let i = 1; i <= 5; i++) {
+        html += `<button type="button" class="lvl-btn ${isDemerit ? '' : 'merit-lvl'} ${selectedLevel === i ? 'active' : ''}" onclick="setLevel(${i})">${sym}${i}</button>`;
+      }
+      document.getElementById("lvlSelector").innerHTML = html;
+    }
+
+    function setLevel(n) {
+      selectedLevel = n;
+      renderLevelButtons();
+    }
+
+    function submitRecord() {
+      const reason = document.getElementById("recReasonInput").value.trim();
+      if (!reason) {
+        showToast("請先揀選或輸入事由呀～");
+        return;
+      }
+      const now = new Date();
+      const dateStr = `${now.getMonth() + 1}月${now.getDate()}日 ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      const prevStats = calcStats();
+      state.records.push({
+        id: "r_" + Date.now(),
+        type: modalMode,
+        reason,
+        level: selectedLevel,
+        date: dateStr,
+        offsetById: null,
+        offsetTargetId: null
+      });
+
+      closeModal("recordModal");
+      saveState();
+
+      const nextStats = calcStats();
+      if (modalMode === "demerit") {
+        if (nextStats.majorCount > prevStats.majorCount) {
+          showToast("🎁 啪！集齊3小過升格【大過】！Monkey 要買禮物俾 🌼🌼！");
+        } else if (nextStats.minorCount > prevStats.minorCount) {
+          showToast("⚠️ 啪！集滿3個缺點，記【小過】一次！");
+        } else {
+          showToast("💮 啪！已幫 Monkey 蓋缺點印仔！");
+        }
+      } else {
+        showToast("🌟 啪！Monkey 獲得優點印仔，可用嚟抵銷缺點！");
+      }
+    }
+
+    function openOffsetModal(demeritId) {
+      pendingOffsetDemeritId = demeritId;
+      const d = state.records.find(r => r.id === demeritId);
+      const s = calcStats();
+      if (!d || s.availableMerits.length === 0) return;
+
+      document.getElementById("offsetTargetBox").textContent = `準備抵銷缺點：💢 ${d.reason}`;
+      document.getElementById("availableMeritChoices").innerHTML = s.availableMerits.map(m => `
+        <div class="record-item merit-item" style="align-items:center;">
+          <div>
+            <div class="rec-title">🌟 ${escapeHtml(m.reason)}</div>
+            <div class="rec-meta">📅 ${m.date}</div>
+          </div>
+          <button class="mini-btn" style="background:var(--green-stamp);color:#fff;padding:8px 12px;" onclick="confirmOffset('${m.id}')">選用抵銷</button>
+        </div>
+      `).join("");
+      openModal("offsetModal");
+    }
+
+    function confirmOffset(meritId) {
+      const d = state.records.find(r => r.id === pendingOffsetDemeritId);
+      const m = state.records.find(r => r.id === meritId);
+      if (d && m) {
+        d.offsetById = m.id;
+        m.offsetTargetId = d.id;
+        closeModal("offsetModal");
+        saveState();
+        showToast("✨ 🌼🌼校長准予抵銷！成功扣減一個缺點！");
+      }
+    }
+
+    function deleteRecord(id) {
+      if (!confirm("確定要刪除此紀錄嗎？")) return;
+      const target = state.records.find(r => r.id === id);
+      if (target) {
+        if (target.offsetById) {
+          const m = state.records.find(r => r.id === target.offsetById);
+          if (m) m.offsetTargetId = null;
+        }
+        if (target.offsetTargetId) {
+          const d = state.records.find(r => r.id === target.offsetTargetId);
+          if (d) d.offsetById = null;
+        }
+      }
+      state.records = state.records.filter(r => r.id !== id);
+      saveState();
+      showToast("已刪除紀錄");
+    }
+
+    // GIFTS & WISHLIST
+    function renderGiftsTab(s) {
+      document.getElementById("giftPageCount").textContent = s.giftsOwed;
+      document.getElementById("giftBreakdown").textContent =
+        `本季大過 ${s.majorCount} 次 ＋ 上季滾存 ${state.carryOverGifts} 份 － 本季已找數 ${s.currentQuarterSettled} 份`;
+
+      const wishBox = document.getElementById("wishList");
+      if (state.wishlist.length === 0) {
+        wishBox.innerHTML = `<div class="empty-box">🌼 仲未寫心願清單，快啲寫低想要咩禮物啦！</div>`;
+      } else {
+        wishBox.innerHTML = state.wishlist.map(w => `
+          <div class="record-item" style="align-items:center;">
+            <div style="flex:1;">
+              <div class="rec-title" style="${w.done ? 'text-decoration:line-through;color:#99B0C2;' : ''}">
+                ${w.done ? '✅' : '🌼'} ${escapeHtml(w.title)}
+              </div>
+            </div>
+            <button class="mini-btn btn-del" onclick="removeWish('${w.id}')">🗑️</button>
+          </div>
+        `).join("");
+      }
+
+      const settledBox = document.getElementById("settledGiftList");
+      if (state.settledGifts.length === 0) {
+        settledBox.innerHTML = `<div class="empty-box">暫時未有禮物簽收紀錄～</div>`;
+      } else {
+        settledBox.innerHTML = [...state.settledGifts].reverse().map(g => `
+          <div class="record-item" style="border-left:5px solid #FF85A2;">
+            <div>
+              <div class="rec-title">🎀 ${escapeHtml(g.title)}</div>
+              <div class="rec-meta">📅 ${g.date} ｜ ${g.quarter} ｜ 💮 🌼🌼已簽收</div>
+            </div>
+          </div>
+        `).join("");
+      }
+    }
+
+    function addWish() {
+      const inp = document.getElementById("wishInput");
+      const val = inp.value.trim();
+      if (!val) return;
+      state.wishlist.push({ id: "w_" + Date.now(), title: val, done: false });
+      inp.value = "";
+      saveState();
+      showToast("🌼 已加入 🌼🌼 心願清單！");
+    }
+
+    function removeWish(id) {
+      state.wishlist = state.wishlist.filter(w => w.id !== id);
+      saveState();
+    }
+
+    function openSettleGiftModal() {
+      document.getElementById("settledGiftInput").value = "";
+      const activeWishes = state.wishlist.filter(w => !w.done);
+      document.getElementById("giftWishPresets").innerHTML = activeWishes.length
+        ? activeWishes.map(w => `<button type="button" class="preset-chip" onclick="document.getElementById('settledGiftInput').value='${w.title.replace(/'/g, "\\'")}'">🌼 ${escapeHtml(w.title)}</button>`).join("")
+        : `<span style="font-size:12px;color:#8CA6BA;">（可直接喺下面輸入送出嘅禮物名稱）</span>`;
+      openModal("settleGiftModal");
+    }
+
+    function confirmSettleGift() {
+      const title = document.getElementById("settledGiftInput").value.trim();
+      if (!title) {
+        showToast("請輸入送咗咩禮物俾 🌼🌼 呀！");
+        return;
+      }
+      const now = new Date();
+      state.settledGifts.push({
+        id: "g_" + Date.now(),
+        title,
+        date: `${now.getFullYear()}/${now.getMonth() + 1}/${now.getDate()}`,
+        quarter: state.quarter
+      });
+      const matchWish = state.wishlist.find(w => !w.done && w.title === title);
+      if (matchWish) matchWish.done = true;
+
+      closeModal("settleGiftModal");
+      saveState();
+      showToast("🎀 🌼🌼已蓋印簽收禮物！扣減一份欠禮！");
+    }
+
+    // QUARTERLY SETTLEMENT & LOGS
+    function renderLogsTab(s) {
+      document.getElementById("previewGrade").textContent = s.grade;
+      document.getElementById("previewStatsLine").textContent =
+        `生效缺點 ${s.netDemeritCount} 個 ｜ 小過 ${s.minorCount} 次 ｜ 大過 ${s.majorCount} 次 ｜ 可用優點 ${s.availableMerits.length} 個`;
+      document.getElementById("previewGiftLine").textContent = `目前未找數禮物：${s.giftsOwed} 份`;
+      document.getElementById("quarterNameInput").value = state.quarter;
+      document.getElementById("logCountHint").textContent = `${state.logs.length} 季紀錄`;
+
+      const logBox = document.getElementById("logArchiveList");
+      if (state.logs.length === 0) {
+        logBox.innerHTML = `<div class="empty-box">🗄️ 暫時未有已結算嘅季度 Log。<br>每季季尾撳上面「正式結算」就會永久保存喺呢度供隨時 Review！</div>`;
+        return;
+      }
+
+      logBox.innerHTML = [...state.logs].reverse().map(log => `
+        <div class="log-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <div style="font-size:15px;font-weight:900;color:var(--cinna-deep);">📘 ${escapeHtml(log.quarter)} 成績表</div>
+            <span style="background:#FFE6EE;color:#D63864;font-weight:900;padding:3px 10px;border-radius:99px;font-size:13px;">操行 ${log.grade}</span>
+          </div>
+          <div style="font-size:12px;color:#5D7B91;margin-bottom:6px;">
+            結算日期：${log.settledAt} ｜ 缺點 ${log.netDemerits} ｜ 小過 ${log.minors} ｜ 大過 ${log.majors} ｜ 滾存欠禮 ${log.carriedGifts} 份
+          </div>
+          <div style="background:#FFFDF2;border:1px dashed #F0D264;padding:8px 10px;border-radius:10px;font-size:12.5px;color:#6E5100;margin-bottom:8px;">
+            <b>🌼 🌼🌼校長評語：</b>${escapeHtml(log.comment || "表現紀錄在案，下季繼續努力！")}
+          </div>
+          <details style="font-size:12px;color:#48657A;">
+            <summary style="cursor:pointer;font-weight:800;color:var(--cinna-blue);">🔍 展開翻查該季完整明細 (${log.items.length} 項)</summary>
+            <div style="margin-top:8px;display:flex;flex-direction:column;gap:5px;">
+              ${log.items.length === 0 ? '<div>（本季零紀錄）</div>' : log.items.map(it => `
+                <div style="padding:5px 8px;background:#fff;border-radius:8px;border:1px solid #E3F1FC;">
+                  ${it.type === 'demerit' ? '💢' : '🌟'} <b>${escapeHtml(it.reason)}</b>
+                  <span style="color:#89A3B8;">(${it.date})${it.offsetById ? ' [✨已抵銷]' : ''}</span>
+                </div>
+              `).join("")}
+            </div>
+          </details>
+        </div>
+      `).join("");
+    }
+
+    function confirmQuarterSettlement() {
+      const s = calcStats();
+      const qName = document.getElementById("quarterNameInput").value.trim() || state.quarter;
+      const comment = document.getElementById("principalCommentInput").value.trim();
+      const carry = document.getElementById("carryGiftCheck").checked;
+      const nextQ = document.getElementById("nextQuarterInput").value.trim() || "下一季";
+
+      const now = new Date();
+      state.logs.push({
+        id: "log_" + Date.now(),
+        quarter: qName,
+        settledAt: `${now.getFullYear()}/${now.getMonth() + 1}/${now.getDate()}`,
+        grade: s.grade,
+        netDemerits: s.netDemeritCount,
+        minors: s.minorCount,
+        majors: s.majorCount,
+        carriedGifts: carry ? s.giftsOwed : 0,
+        comment,
+        items: JSON.parse(JSON.stringify(state.records))
+      });
+
+      state.carryOverGifts = carry ? s.giftsOwed : 0;
+      state.quarter = nextQ;
+      state.records = [];
+      document.getElementById("principalCommentInput").value = "";
+
+      closeModal("settleQuarterModal");
+      saveState();
+      showToast("🎓 已完成本季結算並永久存入 Log 檔案館！");
+    }
+
+    // CLOUD SYNC & WHATSAPP SHARE
+    function cleanRoomTopic() {
+      const raw = (document.getElementById("syncRoomInput").value || "monkey-daisy-520").trim();
+      state.syncRoom = raw;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      return "cinna_hb_" + raw.replace(/[^a-zA-Z0-9_-]/g, "_");
+    }
+
+    async function cloudPush() {
+      const topic = cleanRoomTopic();
+      const msgEl = document.getElementById("syncStatusMsg");
+      msgEl.textContent = "⏳ 正在上傳最新手冊紀錄至雲端...";
+      try {
+        const res = await fetch(`https://ntfy.sh/${topic}`, {
+          method: "POST",
+          body: JSON.stringify({ updatedAt: Date.now(), payload: state })
+        });
+        if (!res.ok) throw new Error("Upload failed");
+        msgEl.textContent = `✅ 上傳成功！🌼🌼 輸入暗號「${state.syncRoom}」撳讀取即可同步！`;
+        showToast("☁️ 已上傳最新紀錄到雲端！");
+      } catch (e) {
+        msgEl.textContent = "⚠️ 網絡受限，請改用下方「複製備份碼」經 WhatsApp 傳送。";
+      }
+    }
+
+    async function cloudPull() {
+      const topic = cleanRoomTopic();
+      const msgEl = document.getElementById("syncStatusMsg");
+      msgEl.textContent = "⏳ 正在讀取雲端最新紀錄...";
+      try {
+        const res = await fetch(`https://ntfy.sh/${topic}/json?poll=1&since=all`);
+        const text = await res.text();
+        const lines = text.trim().split("\n").filter(Boolean);
+        let latest = null;
+        for (const line of lines) {
+          try {
+            const evt = JSON.parse(line);
+            if (evt.event === "message" && evt.message) {
+              const parsed = JSON.parse(evt.message);
+              if (parsed && parsed.payload && Array.isArray(parsed.payload.records)) {
+                latest = parsed;
+              }
+            }
+          } catch (_) {}
+        }
+        if (!latest) {
+          msgEl.textContent = "ℹ️ 呢個暗號暫時未有雲端紀錄，請先由其中一方撳「上傳最新紀錄」。";
+          return;
+        }
+        state = Object.assign({}, defaultState, latest.payload, { syncRoom: state.syncRoom });
+        saveState();
+        msgEl.textContent = "✅ 已成功同步最新手冊資料！";
+        showToast("🌼 雙機同步成功！");
+      } catch (e) {
+        msgEl.textContent = "⚠️ 無法連線雲端，請用下方「備份碼」複製貼上同步。";
+      }
+    }
+
+    function copyWhatsAppReport() {
+      const s = calcStats();
+      const text =
+`☁️【玉桂狗皇家小學・Monkey操行成績單】☁️
+📅 季度：${state.quarter}
+🐵 學生：Monkey ｜ 🌼 校長：🌼🌼
+━━━━━━━━━━━━━━
+💢 生效缺點：${s.netDemeritCount} 個
+⚠️ 累積小過：${s.minorCount} 次
+🎁 累積大過：${s.majorCount} 次
+🎀 目前欠 🌼🌼 禮物：${s.giftsOwed} 份
+🌟 可用優點：${s.availableMerits.length} 個
+💮 目前操行評級：${s.grade}`;
+
+      navigator.clipboard.writeText(text).then(() => {
+        showToast("💬 已複製成績單！可直接貼去 WhatsApp 俾 🌼🌼！");
+      }).catch(() => {
+        prompt("請複製以下成績單貼去 WhatsApp：", text);
+      });
+    }
+
+    function exportBackupCode() {
+      const code = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+      navigator.clipboard.writeText(code).then(() => {
+        showToast("📋 已複製同步備份碼！Send 俾 🌼🌼 貼上即可！");
+      }).catch(() => {
+        prompt("請複製以下備份碼：", code);
+      });
+    }
+
+    function importBackupCode() {
+      const code = prompt("請貼上 Monkey 或 🌼🌼 傳送俾你嘅備份碼：");
+      if (!code) return;
+      try {
+        const parsed = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
+        if (!parsed || !Array.isArray(parsed.records)) throw new Error("Invalid");
+        state = Object.assign({}, defaultState, parsed);
+        saveState();
+        closeModal("syncModal");
+        showToast("✅ 成功還原並更新晒所有紀錄！");
+      } catch (e) {
+        alert("備份碼格式唔啱，請確認完整複製成段編碼！");
+      }
+    }
+
+    // UI HELPERS
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-page").forEach(p => p.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function maskClose(e, id) { if (e.target.id === id) closeModal(id); }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
